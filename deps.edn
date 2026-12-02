@@ -34,7 +34,7 @@
   {:lib com.noahbogart/cond-plus
    :main com.noahbogart.cond-plus
    :url "https://github.com/noahtheduke/cond-plus"
-   :version "1.4.1"
+   :version "1.5.0"
    :src-dirs ["src"]
    :resource-dirs ["resources"]
    :license {:name "MPL-2.0"
