@@ -16,16 +16,15 @@
   :test {:extra-paths ["test"]
          :extra-deps {io.github.noahtheduke/lazytest {:mvn/version "2.1.0"}
                       babashka/process {:mvn/version "0.6.25"}
-                      clj-kondo/clj-kondo {:mvn/version "2026.01.19"}
+                      clj-kondo/clj-kondo {:mvn/version "2026.12.01"}
                       nubank/matcher-combinators {:mvn/version "3.10.0"}}}
   :runner {:main-opts ["-m" "lazytest.main"]}
 
   :ci {:main-opts ["-m" "lazytest.main"
                    "--md" "README.md"]}
 
-  :v1.10 {:override-deps {org.clojure/clojure {:mvn/version "1.10.3"}}}
   :v1.11 {:override-deps {org.clojure/clojure {:mvn/version "1.11.4"}}}
-  :v1.12 {:override-deps {org.clojure/clojure {:mvn/version "1.12.4"}}}
+  :v1.12 {:override-deps {org.clojure/clojure {:mvn/version "1.12.8"}}}
   :cljs {:extra-deps {thheller/shadow-cljs {:mvn/version "3.4.4"}}}
 
   ;; Build a jar or uberjar with `-M:clein jar/uberjar`

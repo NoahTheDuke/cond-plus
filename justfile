@@ -14,7 +14,7 @@ alias lint := clojure-lsp
     clojure -M:test:runner --md README.md {{args}}
 
 [no-exit-message]
-test-clj *args="--output summary":
+test-clj *args="--output short":
     just clojure-lsp
     just test-clj-raw {{args}}
 
@@ -24,9 +24,8 @@ test-cljs:
     node target/shadow-node-test/node-tests.js
 
 [no-exit-message]
-test-all *args="--output summary":
+test-all *args="--output short":
     just clojure-lsp
-    clojure -M:v1.10:test:runner --md README.md {{args}}
     clojure -M:v1.11:test:runner --md README.md {{args}}
     clojure -M:v1.12:test:runner --md README.md {{args}}
     just test-cljs

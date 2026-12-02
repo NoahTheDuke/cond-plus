@@ -5,7 +5,6 @@
 (ns com.noahbogart.cond-plus-test
   (:require
    [com.noahbogart.cond-plus :refer [=> cond+ else]]
-   #?(:clj [lazytest.expectation-failed :refer [->ExpectationFailed]])
    #?(:clj [lazytest.experimental.interfaces.clojure-test :refer [are deftest testing is]]
       :cljs [cljs.test :refer [are deftest testing is]]))
   #?(:clj (:import
@@ -165,9 +164,10 @@
                   [false 7]
                   [1 :> inc]))))
   (testing "doesn't call given function when test returns false value"
-    (is (= false (cond+
-                      [(:miss {:key 1}) :> inc]
-                      [true false]))))
+    (let [m ((fn [] {:key 1}))]
+      (is (= false (cond+
+                    [(:miss m) :> inc]
+                    [true false])))))
   #?(:clj (testing "requires exactly 2 forms in body"
             (is (causes-with-msg?
                   clojure.lang.ExceptionInfo
@@ -234,18 +234,24 @@
     (is (= :first (cond+
                        [false :zero]
                        [else :first]))))
-  #?(:clj (testing "accepts recur"
+  #?(:clj (testing "accepts recur in fn"
             (is (#(eval `(defn ~'hello [a#]
                            (cond+ [(pos? a#) :> (fn [x#] (* x# 2))]
-                                  [:else (recur (inc a#))]))))))))
+                                  [:else (recur (inc a#))])))))))
+  #?(:clj (testing "accepts recur in loop"
+            (is (#(eval `(defn ~'hello [a#]
+                           (loop [a# a#]
+                             (cond+ [(pos? a#) :> (fn [x#] (* x# 2))]
+                                    [:else (recur (inc a#))])))))))))
 
 (deftest combinations-test
   (testing "Can combine different branch types"
-    (let [view (atom true)]
+    (let [view (atom true)
+          m ((fn [] {:key 1}))]
       (is (= :second
                  (cond+
                   [(< 3 3) :first]
-                  [(:miss {:key 1}) :> inc]
+                  [(:miss m) :> inc]
                   [(swap! view not)]
                   [:else :second])))
       (is (false? @view)))))

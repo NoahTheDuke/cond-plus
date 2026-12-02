@@ -21,7 +21,7 @@
              :end-col end-col})
           found-else?)
         (let [clause-sexpr (api/sexpr clause)
-              [sym arrow & fn-expr] clause-sexpr]
+              [pred arrow & fn-expr] clause-sexpr]
           (cond
             ;; non-final else
             found-else?
@@ -49,8 +49,8 @@
                    :type :cond-plus/bad-fn})))
               found-else?)
             ;; else handling
-            (or (= :else sym)
-                (= 'else sym))
+            (or (= :else pred)
+                (= 'else pred))
             (if found-else?
               (let [{:keys [row end-row col end-col]} (meta clause)]
                 (api/reg-finding!
@@ -78,7 +78,23 @@
     clauses))
 
 (defn cond+ [{:keys [node]}]
-  (analyze-clauses (rest (:children node)))
-  (let [new-node (api/list-node
-                  (list* (api/token-node 'do) (rest (:children node))))]
-    {:node (with-meta new-node (meta node))}))
+  (let [[_cond+ & clauses] (:children node)]
+    (analyze-clauses clauses)
+    (let [new-node (api/list-node
+                    (list* (api/token-node 'or)
+                           (mapcat
+                            (fn [clause]
+                              (let [[pred arrow & fn-expr] (:children clause)]
+                                (when pred
+                                  (if (and (api/token-node? arrow)
+                                           (or (= :> (api/sexpr arrow))
+                                               (= '=> (api/sexpr arrow)))
+                                           (first fn-expr))
+                                    [pred (api/list-node
+                                           [(api/token-node 'do)
+                                            arrow
+                                            (api/list-node [(first fn-expr) pred])])]
+                                    [pred (api/list-node
+                                           (filter some? (list* (api/token-node 'do) arrow fn-expr)))]))))
+                            clauses)))]
+      {:node (with-meta new-node (meta node))})))

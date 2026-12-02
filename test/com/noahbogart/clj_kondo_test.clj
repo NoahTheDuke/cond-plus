@@ -45,9 +45,12 @@
               :row 2
               :message ":else must have a body"}]
             (lint "(cond+ [false :first] [:else])")))
-  (expect-it "else allows recur"
+  (expect-it "else allows recur in fn"
     (empty?
      (lint "(defn hello [a] (cond+ [(pos? a) :> (fn [x] (* x 2))] [:else (recur (inc a))]))")))
+  (expect-it "else allows recur in loop"
+    (empty?
+     (lint "(defn hello [a] (loop [a a] (cond+ [(pos? a) :> (fn [x] (* x 2))] [:else (recur (inc a))])))")))
   (expect-it "else allows body of nil"
     (empty?
      (lint "(cond+ [false :first] [:else nil])")))
